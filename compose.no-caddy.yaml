@@ -1,0 +1,148 @@
+name: inventory-test
+
+x-app-build: &app-build
+  context: .
+  dockerfile: Dockerfile
+
+x-app-environment: &app-environment
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_MAINTENANCE_DRIVER: file
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+  APP_FAKER_LOCALE: en_US
+
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_DATABASE: ${INVENTORY_DB_DATABASE:-inventory}
+  DB_USERNAME: ${INVENTORY_DB_USERNAME:-inventory}
+  DB_PASSWORD: ${INVENTORY_DB_PASSWORD:-inventory_password}
+
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_ENCRYPT: "false"
+  SESSION_SECURE_COOKIE: "true"
+
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  BROADCAST_CONNECTION: log
+  FILESYSTEM_DISK: local
+
+  # TLS terminates at the front-facing reverse proxy (host Caddy / Cloudflare).
+  TRUSTED_PROXY: local
+  SSL_MODE: "off"
+  HEALTHCHECK_PATH: /up
+  PHP_OPCACHE_ENABLE: "1"
+  PHP_MEMORY_LIMIT: 512M
+  PHP_POST_MAX_SIZE: 20M
+  PHP_UPLOAD_MAX_FILE_SIZE: 20M
+
+  AUTORUN_ENABLED: "true"
+  AUTORUN_LARAVEL_MIGRATION: "true"
+  AUTORUN_LARAVEL_MIGRATION_SEED: "false"
+  AUTORUN_LARAVEL_OPTIMIZE: "true"
+  AUTORUN_LARAVEL_STORAGE_LINK: "true"
+
+services:
+  app:
+    build: *app-build
+    image: inventory-test-app:latest
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      <<: *app-environment
+      APP_URL: ${INVENTORY_APP_URL:-http://localhost:8081}
+    volumes:
+      - storage:/var/www/html/storage
+    expose:
+      - "8080"
+    # Bound to loopback only: the host's front Caddy proxies to it.
+    # 8081 avoids clashing with the other project, which binds host 8080.
+    ports:
+      - "127.0.0.1:${INVENTORY_APP_PORT:-8081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  queue:
+    build: *app-build
+    image: inventory-test-app:latest
+    restart: unless-stopped
+    command:
+      - php
+      - artisan
+      - queue:work
+      - --sleep=3
+      - --tries=3
+      - --max-time=3600
+    env_file:
+      - .env.docker
+    environment:
+      <<: *app-environment
+      # Only the web container runs migrations and builds the caches.
+      AUTORUN_ENABLED: "false"
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 30s
+
+  scheduler:
+    build: *app-build
+    image: inventory-test-app:latest
+    restart: unless-stopped
+    command:
+      - php
+      - artisan
+      - schedule:work
+    env_file:
+      - .env.docker
+    environment:
+      <<: *app-environment
+      AUTORUN_ENABLED: "false"
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${INVENTORY_DB_ROOT_PASSWORD:-root_password}
+      MARIADB_DATABASE: ${INVENTORY_DB_DATABASE:-inventory}
+      MARIADB_USER: ${INVENTORY_DB_USERNAME:-inventory}
+      MARIADB_PASSWORD: ${INVENTORY_DB_PASSWORD:-inventory_password}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mariadb-admin ping --host=127.0.0.1 --user=root --password="$$MARIADB_ROOT_PASSWORD" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  db-data:
+  storage:
