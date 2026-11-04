@@ -61,10 +61,11 @@ services:
       - storage:/var/www/html/storage
     expose:
       - "8080"
-    # Bound to loopback only: the host's front Caddy proxies to it.
-    # 8081 avoids clashing with the other project, which binds host 8080.
+    # Bound to the docker bridge gateway so the host's front Caddy
+    # (running in another compose project) can reach it. 8081 avoids
+    # clashing with the other project, which binds host 8080.
     ports:
-      - "127.0.0.1:${INVENTORY_APP_PORT:-8081}:8080"
+      - "172.17.0.1:${INVENTORY_APP_PORT:-8081}:8080"
     depends_on:
       db:
         condition: service_healthy
