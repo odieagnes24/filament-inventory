@@ -1,0 +1,49 @@
+# Version control and local tooling
+.git
+.github
+.idea
+.vscode
+node_modules
+
+# Local environment and secrets
+.env
+.env.*
+.env.docker
+
+# Built inside the image instead
+vendor
+public/build
+public/hot
+public/storage
+public/css/filament
+public/js/filament
+public/fonts/filament
+public/fonts-manifest.dev.json
+
+# Runtime data
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+!storage/**/.gitignore
+database/*.sqlite
+bootstrap/cache/*.php
+
+# Tests, tooling and local documentation
+tests
+phpunit.xml
+phpstan.neon
+IMPLEMENTATION_PLAN.md
+USER_MANUAL.docx
+README.md
+AGENTS.md
+CLAUDE.md
+boost.json
+.mcp.json
+opencode*.json
+Dockerfile
+compose.yaml
+docker
+*.log
