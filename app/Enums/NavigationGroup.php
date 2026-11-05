@@ -4,7 +4,6 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
-use Filament\Support\Icons\Heroicon;
 
 enum NavigationGroup: string implements HasIcon, HasLabel
 {
@@ -19,11 +18,11 @@ enum NavigationGroup: string implements HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): Heroicon
+    public function getIcon(): string
     {
         return match ($this) {
-            self::INVENTORY => Heroicon::OutlinedSquares2x2,
-            self::SETTINGS => Heroicon::OutlinedCog6Tooth,
+            self::INVENTORY => 'lucide-boxes',
+            self::SETTINGS => 'lucide-settings',
         };
     }
 }

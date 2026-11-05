@@ -10,7 +10,6 @@ use App\Models\StockMovement;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -22,7 +21,7 @@ class StockMovementResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Stock Movements';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-arrow-right-left';
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::INVENTORY;
 

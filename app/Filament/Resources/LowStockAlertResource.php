@@ -8,7 +8,6 @@ use App\Filament\Resources\LowStockAlertResource\Tables\LowStockAlertTable;
 use App\Models\LowStockAlert;
 use BackedEnum;
 use Filament\Resources\Resource;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -20,7 +19,7 @@ class LowStockAlertResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Low Stock Alerts';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-triangle-alert';
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::INVENTORY;
 

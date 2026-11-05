@@ -7,7 +7,6 @@ use App\Filament\Resources\ProductResource;
 use App\Filament\Resources\StockMovementResource;
 use App\Models\User;
 use Filament\Facades\Filament;
-use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,13 +31,13 @@ it('uses the inventory wordmark as the panel brand', function () {
         ->and(file_exists(public_path('images/logo-dark.svg')))->toBeTrue();
 });
 
-it('gives each resource and navigation group a hero icon', function () {
-    expect(ProductResource::getNavigationIcon())->toBe(Heroicon::OutlinedCube)
-        ->and(CategoryResource::getNavigationIcon())->toBe(Heroicon::OutlinedTag)
-        ->and(StockMovementResource::getNavigationIcon())->toBe(Heroicon::OutlinedArrowsRightLeft)
-        ->and(LowStockAlertResource::getNavigationIcon())->toBe(Heroicon::OutlinedBellAlert)
-        ->and(NavigationGroup::INVENTORY->getIcon())->toBe(Heroicon::OutlinedSquares2x2)
-        ->and(NavigationGroup::SETTINGS->getIcon())->toBe(Heroicon::OutlinedCog6Tooth);
+it('gives each resource and navigation group a lucide icon', function () {
+    expect(ProductResource::getNavigationIcon())->toBe('lucide-package')
+        ->and(CategoryResource::getNavigationIcon())->toBe('lucide-tag')
+        ->and(StockMovementResource::getNavigationIcon())->toBe('lucide-arrow-right-left')
+        ->and(LowStockAlertResource::getNavigationIcon())->toBe('lucide-triangle-alert')
+        ->and(NavigationGroup::INVENTORY->getIcon())->toBe('lucide-boxes')
+        ->and(NavigationGroup::SETTINGS->getIcon())->toBe('lucide-settings');
 });
 
 it('does not register the default account or Filament info widgets', function () {
@@ -55,6 +54,12 @@ it('serves the panel from the root URL', function () {
 
 it('redirects guests to the panel login page', function () {
     $this->get('/')->assertRedirect('/login');
+});
+
+it('offers a profile page for account updates', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get('/profile')->assertOk();
 });
 
 it('allows administrators to access the panel', function () {

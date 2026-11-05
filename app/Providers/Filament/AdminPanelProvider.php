@@ -11,6 +11,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsIconAlias;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -30,10 +31,22 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups(NavigationGroup::class)
             ->login()
+            ->profile(isSimple: false)
             ->brandName('Inventory')
             ->brandLogo(asset('images/logo.svg'))
             ->darkModeBrandLogo(asset('images/logo-dark.svg'))
             ->brandLogoHeight('2rem')
+            ->font('Manrope')
+            ->icons([
+                PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM => 'lucide-house',
+                PanelsIconAlias::SIDEBAR_GROUP_COLLAPSE_BUTTON => 'lucide-chevron-up',
+                PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON => 'lucide-panel-left-close',
+                PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON_RTL => 'lucide-panel-left-open',
+                PanelsIconAlias::SIDEBAR_EXPAND_BUTTON => 'lucide-panel-left-open',
+                PanelsIconAlias::SIDEBAR_EXPAND_BUTTON_RTL => 'lucide-panel-left-close',
+                PanelsIconAlias::TOPBAR_OPEN_SIDEBAR_BUTTON => 'lucide-menu',
+                PanelsIconAlias::TOPBAR_CLOSE_SIDEBAR_BUTTON => 'lucide-x',
+            ])
             ->colors([
                 'primary' => Color::Amber,
             ])
