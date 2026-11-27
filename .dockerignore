@@ -44,6 +44,6 @@ boost.json
 .mcp.json
 opencode*.json
 Dockerfile
-compose.yaml
+compose*.yaml
 docker
 *.log
