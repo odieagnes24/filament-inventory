@@ -12,6 +12,7 @@
 #   2. Advanced > Docker compose -> enable "Connect to predefined network"
 #      so these containers can reach the standalone PostgreSQL resource.
 #   3. Environment Variables -> set:
+#      DB_CONNECTION = pgsql (default in this file)
 #      DB_URL      = the PostgreSQL resource's internal Postgres URL
 #                    (keep any ?sslmode=require suffix)
 #      APP_URL     = e.g. https://inventory.example.com
@@ -49,6 +50,7 @@ services:
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning
 
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
       DB_URL: ${DB_URL:?}
 
       SESSION_DRIVER: database
@@ -108,6 +110,7 @@ services:
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning
 
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
       DB_URL: ${DB_URL:?}
 
       SESSION_DRIVER: database
@@ -166,6 +169,7 @@ services:
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning
 
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
       DB_URL: ${DB_URL:?}
 
       SESSION_DRIVER: database
