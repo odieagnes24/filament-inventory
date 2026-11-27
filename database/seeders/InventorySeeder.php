@@ -109,7 +109,7 @@ class InventorySeeder extends Seeder
         }
 
         // Create low stock alerts for products with quantity <= reorder level
-        $lowStockProducts = Product::where('quantity', '<=', 'reorder_level')->get();
+        $lowStockProducts = Product::whereColumn('quantity', '<=', 'reorder_level')->get();
         foreach ($lowStockProducts as $product) {
             LowStockAlert::create([
                 'product_id' => $product->id,
